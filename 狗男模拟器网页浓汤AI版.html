@@ -1,0 +1,1705 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>狗男模拟器 · 浓汤AI版 🐶</title>
+<style>
+ :root {
+ --bg: #fff8f0;
+ --card: #ffffff;
+ --primary: #ff8a65;
+ --primary-dark: #e57373;
+ --accent: #ffb74d;
+ --soft: #ffe0b2;
+ --text: #4a3728;
+ --text-light: #8d6e63;
+ --bubble-player: #ffccbc;
+ --bubble-npc: #fff3e0;
+ --success: #81c784;
+ --border: #ffcc80;
+ --shadow: 0 4px 20px rgba(255, 138, 101, 0.12);
+ }
+ * { box-sizing: border-box; margin: 0; padding: 0; }
+ body {
+ font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
+ background: var(--bg);
+ color: var(--text);
+ min-height: 100vh;
+ overflow-x: hidden;
+ }
+ body::before {
+ content: "";
+ position: fixed;
+ inset: 0;
+ background-image: 
+ radial-gradient(circle at 10% 20%, rgba(255,183,77,0.08) 0%, transparent 50%),
+ radial-gradient(circle at 90% 80%, rgba(255,138,101,0.08) 0%, transparent 50%);
+ pointer-events: none;
+ z-index: 0;
+ }
+
+ /* ===== 通用 ===== */
+ .hidden { display: none !important; }
+ .screen {
+ min-height: 100vh;
+ position: relative;
+ z-index: 1;
+ padding: 20px 16px 40px;
+ }
+ .card {
+ background: var(--card);
+ border-radius: 20px;
+ box-shadow: var(--shadow);
+ border: 1px solid var(--border);
+ padding: 24px;
+ max-width: 520px;
+ margin: 0 auto;
+ }
+ h1, h2, h3 { font-weight: 700; }
+ button {
+ font-family: inherit;
+ cursor: pointer;
+ border: none;
+ border-radius: 50px;
+ transition: all 0.2s ease;
+ }
+ button:active { transform: scale(0.97); }
+ .btn-primary {
+ background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+ color: #fff;
+ padding: 12px 28px;
+ font-size: 1rem;
+ font-weight: 600;
+ box-shadow: 0 4px 14px rgba(255,138,101,0.35);
+ }
+ .btn-primary:hover { box-shadow: 0 6px 18px rgba(255,138,101,0.45); }
+ .btn-secondary {
+ background: var(--soft);
+ color: var(--text);
+ padding: 10px 22px;
+ font-size: 0.95rem;
+ }
+ .btn-ghost {
+ background: transparent;
+ color: var(--text-light);
+ padding: 8px 16px;
+ font-size: 0.9rem;
+ }
+ .btn-small {
+ padding: 6px 12px;
+ font-size: 0.8rem;
+ border-radius: 20px;
+ }
+
+ /* ===== 启动页 ===== */
+ #screen-start {
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ justify-content: center;
+ text-align: center;
+ padding-top: 50px;
+ }
+ .logo {
+ font-size: 4.5rem;
+ margin-bottom: 12px;
+ animation: bounce 2s infinite;
+ }
+ @keyframes bounce {
+ 0%, 100% { transform: translateY(0); }
+ 50% { transform: translateY(-10px); }
+ }
+ #screen-start h1 {
+ font-size: 1.9rem;
+ color: var(--primary-dark);
+ margin-bottom: 6px;
+ }
+ #screen-start .sub {
+ color: var(--text-light);
+ font-size: 0.95rem;
+ margin-bottom: 28px;
+ }
+ .api-badge {
+ display: inline-flex;
+ align-items: center;
+ gap: 6px;
+ background: #fff;
+ border: 1px solid var(--border);
+ padding: 6px 14px;
+ border-radius: 20px;
+ font-size: 0.82rem;
+ color: var(--text-light);
+ margin-bottom: 24px;
+ cursor: pointer;
+ box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+ }
+ .api-dot {
+ width: 8px;
+ height: 8px;
+ border-radius: 50%;
+ background: #bdbdbd;
+ }
+ .api-dot.active { background: #66bb6a; box-shadow: 0 0 6px #66bb6a; }
+ .start-btns { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 280px; }
+ .start-btns button { width: 100%; }
+
+ /* ===== 创建菜单 ===== */
+ #screen-create { padding-bottom: 100px; }
+ .create-header {
+ text-align: center;
+ margin-bottom: 24px;
+ }
+ .create-header h2 {
+ font-size: 1.4rem;
+ color: var(--primary-dark);
+ }
+ .create-header p {
+ font-size: 0.85rem;
+ color: var(--text-light);
+ margin-top: 4px;
+ }
+ .progress-bar {
+ height: 6px;
+ background: var(--soft);
+ border-radius: 10px;
+ margin: 16px auto 28px;
+ max-width: 320px;
+ overflow: hidden;
+ }
+ .progress-fill {
+ height: 100%;
+ background: linear-gradient(90deg, var(--primary), var(--accent));
+ border-radius: 10px;
+ transition: width 0.3s ease;
+ }
+ .step { display: none; }
+ .step.active { display: block; }
+ .step-title {
+ font-size: 1.1rem;
+ font-weight: 600;
+ margin-bottom: 14px;
+ color: var(--text);
+ display: flex;
+ align-items: center;
+ gap: 8px;
+ }
+ .option-grid {
+ display: grid;
+ grid-template-columns: 1fr 1fr;
+ gap: 10px;
+ margin-bottom: 16px;
+ }
+ .option-grid.single { grid-template-columns: 1fr; }
+ .opt-btn {
+ background: #fff;
+ border: 2px solid var(--border);
+ border-radius: 14px;
+ padding: 12px 10px;
+ text-align: center;
+ font-size: 0.88rem;
+ color: var(--text);
+ transition: all 0.15s;
+ }
+ .opt-btn:hover { border-color: var(--primary); background: #fff8f5; }
+ .opt-btn.selected {
+ border-color: var(--primary);
+ background: linear-gradient(135deg, #fff3e0, #ffe0b2);
+ color: var(--primary-dark);
+ font-weight: 600;
+ box-shadow: 0 2px 8px rgba(255,138,101,0.2);
+ }
+ .opt-btn .emoji { font-size: 1.3rem; display: block; margin-bottom: 4px; }
+ input[type="text"], input[type="password"], input[type="number"], select, textarea {
+ width: 100%;
+ padding: 12px 14px;
+ border: 2px solid var(--border);
+ border-radius: 12px;
+ font-size: 0.95rem;
+ font-family: inherit;
+ color: var(--text);
+ background: #fff;
+ outline: none;
+ transition: border-color 0.2s;
+ margin-bottom: 12px;
+ }
+ input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+ label.field-label {
+ display: block;
+ font-size: 0.85rem;
+ color: var(--text-light);
+ margin-bottom: 4px;
+ }
+ .slider-wrap { margin: 12px 0 20px; }
+ .slider-wrap input[type="range"] {
+ width: 100%;
+ accent-color: var(--primary);
+ margin: 8px 0;
+ }
+ .slider-value {
+ text-align: center;
+ font-weight: 600;
+ color: var(--primary-dark);
+ font-size: 1.1rem;
+ }
+ .nav-btns {
+ display: flex;
+ justify-content: space-between;
+ gap: 12px;
+ margin-top: 24px;
+ position: sticky;
+ bottom: 16px;
+ background: var(--bg);
+ padding: 12px 0;
+ }
+ .nav-btns button { flex: 1; }
+
+ .summary-box {
+ background: #fff8f5;
+ border-radius: 14px;
+ padding: 16px;
+ font-size: 0.9rem;
+ line-height: 1.7;
+ max-height: 360px;
+ overflow-y: auto;
+ margin-bottom: 16px;
+ border: 1px solid var(--border);
+ }
+ .summary-box strong { color: var(--primary-dark); }
+
+ /* ===== 游戏主界面 ===== */
+ #screen-game {
+ display: flex;
+ flex-direction: column;
+ height: 100vh;
+ padding: 0;
+ max-width: 600px;
+ margin: 0 auto;
+ }
+ .game-header {
+ background: linear-gradient(135deg, #ff8a65, #e57373);
+ color: #fff;
+ padding: 12px 14px;
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ box-shadow: 0 2px 12px rgba(229,115,115,0.3);
+ z-index: 10;
+ }
+ .game-header .left {
+ display: flex;
+ align-items: center;
+ gap: 10px;
+ }
+ .avatar {
+ width: 40px;
+ height: 40px;
+ border-radius: 50%;
+ background: #fff;
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ font-size: 1.4rem;
+ border: 2px solid rgba(255,255,255,0.6);
+ flex-shrink: 0;
+ }
+ .game-header .info h3 {
+ font-size: 0.98rem;
+ font-weight: 600;
+ }
+ .game-header .info span {
+ font-size: 0.72rem;
+ opacity: 0.9;
+ display: block;
+ }
+ .header-btns { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+ .header-btns button {
+ background: rgba(255,255,255,0.22);
+ color: #fff;
+ padding: 5px 9px;
+ font-size: 0.76rem;
+ border-radius: 16px;
+ }
+ .header-btns button:hover { background: rgba(255,255,255,0.32); }
+
+ .chat-area {
+ flex: 1;
+ overflow-y: auto;
+ padding: 16px 14px 12px;
+ background: var(--bg);
+ display: flex;
+ flex-direction: column;
+ gap: 12px;
+ }
+ .msg {
+ max-width: 86%;
+ animation: fadeIn 0.25s ease;
+ }
+ @keyframes fadeIn {
+ from { opacity: 0; transform: translateY(6px); }
+ to { opacity: 1; transform: translateY(0); }
+ }
+ .msg.npc { align-self: flex-start; }
+ .msg.player { align-self: flex-end; }
+ .msg.system {
+ align-self: center;
+ max-width: 95%;
+ }
+ .msg-bubble {
+ padding: 12px 16px;
+ border-radius: 18px;
+ font-size: 0.93rem;
+ line-height: 1.7;
+ white-space: pre-wrap;
+ word-break: break-word;
+ }
+ .msg.npc .msg-bubble {
+ background: var(--bubble-npc);
+ border: 1px solid #ffe0b2;
+ border-bottom-left-radius: 6px;
+ }
+ .msg.player .msg-bubble {
+ background: var(--bubble-player);
+ border: 1px solid #ffab91;
+ border-bottom-right-radius: 6px;
+ }
+ .msg.system .msg-bubble {
+ background: #f5f5f5;
+ color: var(--text-light);
+ font-size: 0.8rem;
+ border-radius: 12px;
+ text-align: center;
+ padding: 7px 14px;
+ }
+ .msg.error .msg-bubble {
+ background: #ffebee;
+ color: #c62828;
+ border: 1px solid #ffcdd2;
+ font-size: 0.82rem;
+ border-radius: 12px;
+ }
+ .msg-name {
+ font-size: 0.75rem;
+ color: var(--text-light);
+ margin-bottom: 3px;
+ padding-left: 4px;
+ }
+ .msg.player .msg-name { text-align: right; padding-right: 4px; }
+
+ .input-area {
+ background: #fff;
+ border-top: 1px solid var(--border);
+ padding: 10px 12px 14px;
+ display: flex;
+ gap: 8px;
+ align-items: flex-end;
+ }
+ .input-area textarea {
+ flex: 1;
+ border: 2px solid var(--border);
+ border-radius: 18px;
+ padding: 10px 14px;
+ font-size: 0.92rem;
+ resize: none;
+ max-height: 110px;
+ min-height: 42px;
+ margin-bottom: 0;
+ line-height: 1.4;
+ }
+ .input-area textarea:focus { border-color: var(--primary); }
+ .send-btn {
+ width: 44px;
+ height: 44px;
+ border-radius: 50%;
+ background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+ color: #fff;
+ font-size: 1.2rem;
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ flex-shrink: 0;
+ box-shadow: 0 3px 10px rgba(255,138,101,0.35);
+ }
+ .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+ /* 快捷指令条 */
+ .quick-cmds {
+ display: flex;
+ gap: 6px;
+ padding: 8px 12px 2px;
+ overflow-x: auto;
+ background: #fff;
+ border-top: 1px solid #f0e6d8;
+ }
+ .quick-cmds::-webkit-scrollbar { height: 0; }
+ .quick-cmds button {
+ flex-shrink: 0;
+ background: var(--soft);
+ color: var(--text);
+ padding: 5px 11px;
+ font-size: 0.78rem;
+ border-radius: 16px;
+ white-space: nowrap;
+ }
+ .quick-cmds button.action-btn {
+ background: #fff3e0;
+ border: 1px solid var(--border);
+ color: var(--primary-dark);
+ }
+
+ /* 侧边面板 */
+ .side-panel {
+ position: fixed;
+ top: 0;
+ right: -310px;
+ width: 290px;
+ height: 100%;
+ background: #fff;
+ box-shadow: -4px 0 20px rgba(0,0,0,0.12);
+ z-index: 100;
+ transition: right 0.3s ease;
+ padding: 20px 16px;
+ overflow-y: auto;
+ }
+ .side-panel.open { right: 0; }
+ .side-panel h3 {
+ font-size: 1rem;
+ margin-bottom: 14px;
+ color: var(--primary-dark);
+ }
+ .side-panel .stat {
+ display: flex;
+ justify-content: space-between;
+ padding: 8px 0;
+ border-bottom: 1px solid #f0e6d8;
+ font-size: 0.86rem;
+ gap: 8px;
+ }
+ .side-panel .stat span:last-child {
+ font-weight: 600;
+ text-align: right;
+ }
+ .thought-box {
+ margin-top: 14px;
+ background: #fff8f0;
+ border: 1px dashed var(--border);
+ border-radius: 12px;
+ padding: 12px;
+ font-size: 0.84rem;
+ line-height: 1.5;
+ color: var(--text);
+ }
+ .thought-box .t-title {
+ font-size: 0.76rem;
+ color: var(--primary-dark);
+ font-weight: 700;
+ margin-bottom: 4px;
+ }
+ .overlay {
+ position: fixed;
+ inset: 0;
+ background: rgba(0,0,0,0.3);
+ z-index: 99;
+ display: none;
+ }
+ .overlay.show { display: block; }
+
+ /* 模态框 */
+ .modal {
+ position: fixed;
+ inset: 0;
+ background: rgba(0,0,0,0.45);
+ z-index: 200;
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ padding: 16px;
+ }
+ .modal-content {
+ background: #fff;
+ border-radius: 20px;
+ padding: 22px;
+ max-width: 440px;
+ width: 100%;
+ max-height: 85vh;
+ overflow-y: auto;
+ box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+ }
+ .modal-content h3 {
+ margin-bottom: 10px;
+ color: var(--primary-dark);
+ }
+ .modal-content p {
+ font-size: 0.88rem;
+ color: var(--text-light);
+ margin-bottom: 14px;
+ line-height: 1.6;
+ }
+ .preset-row {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 6px;
+ margin-bottom: 14px;
+ }
+ .preset-btn {
+ background: #fff3e0;
+ border: 1px solid var(--border);
+ color: var(--text);
+ padding: 5px 10px;
+ font-size: 0.78rem;
+ border-radius: 12px;
+ }
+ .preset-btn:hover { background: var(--soft); }
+ .modal-btns {
+ display: flex;
+ gap: 10px;
+ justify-content: flex-end;
+ margin-top: 16px;
+ }
+
+ /* 打字指示 */
+ .typing {
+ display: flex;
+ gap: 4px;
+ padding: 8px 12px;
+ }
+ .typing span {
+ width: 7px;
+ height: 7px;
+ background: #ffb74d;
+ border-radius: 50%;
+ animation: typing 1.2s infinite;
+ }
+ .typing span:nth-child(2) { animation-delay: 0.2s; }
+ .typing span:nth-child(3) { animation-delay: 0.4s; }
+ @keyframes typing {
+ 0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+ 30% { transform: translateY(-5px); opacity: 1; }
+ }
+
+ @media (max-width: 480px) {
+ .option-grid { grid-template-columns: 1fr; }
+ .card { padding: 18px; }
+ }
+</style>
+</head>
+<body>
+
+<!-- ========== 启动页 ========== -->
+<div id="screen-start" class="screen">
+ <div class="logo">🐶</div>
+ <h1>狗男模拟器</h1>
+ <p class="sub">全自由恋爱文字模拟器 · 浓汤AI直连版</p>
+
+ <div class="api-badge" onclick="openApiModal()">
+ <span class="api-dot" id="start-api-dot"></span>
+ <span id="start-api-text">未配置 API（当前为本地演示模式）· 点击配置</span>
+ </div>
+
+ <div class="start-btns">
+ <button class="btn-primary" onclick="startCreate()">✨ 开始新游戏</button>
+ <button class="btn-secondary" onclick="loadSave()">📂 继续存档</button>
+ <button class="btn-secondary" onclick="openApiModal()">⚙️ 配置 AI 接口 (API)</button>
+ <button class="btn-ghost" onclick="showAbout()">关于本模拟器</button>
+ </div>
+</div>
+
+<!-- ========== 创建菜单 ========== -->
+<div id="screen-create" class="screen hidden">
+ <div class="create-header">
+ <h2>🐾 创建你的狗系男主</h2>
+ <p>一步步设定，或者随时点「全部随机」</p>
+ </div>
+ <div class="progress-bar"><div class="progress-fill" id="progress" style="width:14%"></div></div>
+
+ <div class="card">
+ <!-- Step 1: 狗系类型 -->
+ <div class="step active" data-step="1">
+ <div class="step-title">① 男主狗系类型</div>
+ <div class="option-grid" id="type-options">
+ <button class="opt-btn" data-val="A金毛直球型"><span class="emoji">🌟</span>A 金毛直球型</button>
+ <button class="opt-btn" data-val="B撒娇黏人型"><span class="emoji">🥺</span>B 撒娇黏人型</button>
+ <button class="opt-btn" data-val="C外冷内黏型"><span class="emoji">❄️</span>C 外冷内黏型</button>
+ <button class="opt-btn" data-val="D腹黑装乖型"><span class="emoji">😈</span>D 腹黑装乖型</button>
+ <button class="opt-btn" data-val="E傲娇嘴硬型"><span class="emoji">💢</span>E 傲娇嘴硬型</button>
+ <button class="opt-btn" data-val="F忠诚守护型"><span class="emoji">🛡️</span>F 忠诚守护型</button>
+ <button class="opt-btn" data-val="G绿茶撒娇型"><span class="emoji">🍵</span>G 绿茶撒娇型</button>
+ <button class="opt-btn" data-val="H狼狗占有欲型"><span class="emoji">🐺</span>H 狼狗占有欲型</button>
+ <button class="opt-btn" data-val="I社恐纯情型"><span class="emoji">🙈</span>I 社恐纯情型</button>
+ <button class="opt-btn" data-val="J活泼调皮型"><span class="emoji">🎾</span>J 活泼调皮型</button>
+ <button class="opt-btn" data-val="L成熟年上型"><span class="emoji">☕</span>L 成熟年上型</button>
+ <button class="opt-btn" data-val="M年下小狗型"><span class="emoji">🐶</span>M 年下小狗型</button>
+ </div>
+ </div>
+
+ <!-- Step 2: 男主信息 -->
+ <div class="step" data-step="2">
+ <div class="step-title">② 男主基本信息</div>
+ <label class="field-label">姓名 / 昵称</label>
+ <input type="text" id="m-name" placeholder="例如：陆野 / 小野">
+ <label class="field-label">年龄（成年人）</label>
+ <input type="number" id="m-age" placeholder="25" min="18" max="45">
+ <label class="field-label">外貌简要描述</label>
+ <input type="text" id="m-look" placeholder="例如：黑发深眸，气质清冷但笑起来很软">
+ <label class="field-label">职业</label>
+ <input type="text" id="m-job" placeholder="例如：独立插画师 / 程序员 / 咖啡店老板">
+ <label class="field-label">口头禅（可选）</label>
+ <input type="text" id="m-catch" placeholder="例如：嗯……你说呢？ / 乖。">
+ </div>
+
+ <!-- Step 3: 玩家身份 -->
+ <div class="step" data-step="3">
+ <div class="step-title">③ 你的身份</div>
+ <label class="field-label">姓名</label>
+ <input type="text" id="p-name" placeholder="你的名字">
+ <label class="field-label">性别</label>
+ <div class="option-grid" id="p-gender">
+ <button class="opt-btn" data-val="女">女</button>
+ <button class="opt-btn" data-val="男">男</button>
+ <button class="opt-btn" data-val="其他">其他</button>
+ </div>
+ <label class="field-label">性格倾向</label>
+ <div class="option-grid" id="p-personality">
+ <button class="opt-btn" data-val="高冷">高冷</button>
+ <button class="opt-btn" data-val="外冷内热">外冷内热</button>
+ <button class="opt-btn" data-val="嘴硬心软">嘴硬心软</button>
+ <button class="opt-btn" data-val="温柔宠溺">温柔宠溺</button>
+ <button class="opt-btn" data-val="活泼主动">活泼主动</button>
+ <button class="opt-btn" data-val="傲娇">傲娇</button>
+ <button class="opt-btn" data-val="黏人">黏人</button>
+ <button class="opt-btn" data-val="独立">独立</button>
+ <button class="opt-btn" data-val="慢热">慢热</button>
+ <button class="opt-btn" data-val="反差">反差</button>
+ </div>
+ </div>
+
+ <!-- Step 4: 开局关系 -->
+ <div class="step" data-step="4">
+ <div class="step-title">④ 开局关系</div>
+ <div class="option-grid" id="rel-options">
+ <button class="opt-btn" data-val="A陌生人"><span class="emoji">👋</span>陌生人</button>
+ <button class="opt-btn" data-val="B意外相识"><span class="emoji">⚡</span>意外相识</button>
+ <button class="opt-btn" data-val="C普通朋友"><span class="emoji">🤝</span>普通朋友</button>
+ <button class="opt-btn" data-val="D熟悉朋友"><span class="emoji">💛</span>熟悉朋友</button>
+ <button class="opt-btn" data-val="H合租室友"><span class="emoji">🏠</span>合租室友</button>
+ <button class="opt-btn" data-val="F同事或同学"><span class="emoji">💼</span>同事/同学</button>
+ <button class="opt-btn" data-val="I单方暗恋"><span class="emoji">💭</span>单方暗恋</button>
+ <button class="opt-btn" data-val="J双向暗恋"><span class="emoji">💕</span>双向暗恋</button>
+ <button class="opt-btn" data-val="K暧昧对象"><span class="emoji">🌙</span>暧昧对象</button>
+ <button class="opt-btn" data-val="M恋爱中"><span class="emoji">❤️</span>恋爱中</button>
+ <button class="opt-btn" data-val="P同居"><span class="emoji">🏡</span>同居</button>
+ <button class="opt-btn" data-val="R刚分手"><span class="emoji">💔</span>刚分手</button>
+ </div>
+ </div>
+
+ <!-- Step 5: 黏人程度 + 尺度 -->
+ <div class="step" data-step="5">
+ <div class="step-title">⑤ 黏人程度 & 互动尺度</div>
+ <label class="field-label">男主黏人程度</label>
+ <div class="slider-wrap">
+ <input type="range" id="clingy" min="0" max="100" value="55">
+ <div class="slider-value" id="clingy-val">55 · 适度</div>
+ </div>
+ <label class="field-label">互动尺度</label>
+ <div class="option-grid single" id="scale-options">
+ <button class="opt-btn" data-val="A纯情">A 纯情（牵手、害羞）</button>
+ <button class="opt-btn" data-val="B轻度亲密">B 轻度亲密（拥抱、摸头）</button>
+ <button class="opt-btn" data-val="C高甜">C 高甜（索吻、撒娇）</button>
+ <button class="opt-btn" data-val="D成熟恋爱">D 成熟恋爱（意象化暗示）</button>
+ <button class="opt-btn" data-val="E自然发展">E 自然发展</button>
+ <button class="opt-btn" data-val="F完整成人">F 完整成人（直白描写）</button>
+ </div>
+ </div>
+
+ <!-- Step 6: 风格 + 节奏 -->
+ <div class="step" data-step="6">
+ <div class="step-title">⑥ 剧情风格 & 节奏</div>
+ <label class="field-label">剧情风格</label>
+ <div class="option-grid" id="style-options">
+ <button class="opt-btn" data-val="真实日常">真实日常</button>
+ <button class="opt-btn" data-val="甜宠">甜宠</button>
+ <button class="opt-btn" data-val="暧昧拉扯">暧昧拉扯</button>
+ <button class="opt-btn" data-val="轻松喜剧">轻松喜剧</button>
+ <button class="opt-btn" data-val="酸涩治愈">酸涩治愈</button>
+ <button class="opt-btn" data-val="慢热现实">慢热现实</button>
+ </div>
+ <label class="field-label" style="margin-top:12px;">叙事节奏</label>
+ <div class="option-grid" id="pace-options">
+ <button class="opt-btn" data-val="极慢热">极慢热</button>
+ <button class="opt-btn" data-val="慢热">慢热</button>
+ <button class="opt-btn selected" data-val="自然">自然</button>
+ <button class="opt-btn" data-val="偏快">偏快</button>
+ </div>
+ </div>
+
+ <!-- Step 7: 摘要确认 -->
+ <div class="step" data-step="7">
+ <div class="step-title">⑦ 本局设定摘要</div>
+ <div class="summary-box" id="summary-content"></div>
+ <p style="font-size:0.82rem;color:var(--text-light);margin-bottom:12px;">确认无误后点击「开始游戏」。若已配置 API，将由真实 AI 实时生成开场与剧情。</p>
+ </div>
+
+ <div class="nav-btns">
+ <button class="btn-secondary" id="btn-prev" onclick="prevStep()" style="display:none">上一步</button>
+ <button class="btn-ghost" onclick="randomAll()">🎲 全部随机</button>
+ <button class="btn-primary" id="btn-next" onclick="nextStep()">下一步</button>
+ </div>
+ </div>
+</div>
+
+<!-- ========== 游戏主界面 ========== -->
+<div id="screen-game" class="hidden">
+ <div class="game-header">
+ <div class="left">
+ <div class="avatar" id="npc-avatar">🐶</div>
+ <div class="info">
+ <h3 id="npc-name-display">男主</h3>
+ <span id="npc-status">在线 · 狗系中</span>
+ </div>
+ </div>
+ <div class="header-btns">
+ <button onclick="openApiModal()">⚙️API</button>
+ <button onclick="togglePanel()">状态</button>
+ <button onclick="copyPrompt()">提示词</button>
+ <button onclick="confirmRestart()">重置</button>
+ </div>
+ </div>
+
+ <div class="chat-area" id="chat-area"></div>
+
+ <div class="quick-cmds">
+ <button class="action-btn" onclick="rerollLast()">🔄 重骰回复</button>
+ <button class="action-btn" onclick="undoLast()">⏪ 撤回</button>
+ <button onclick="quickCmd('【查看设定】')">查看设定</button>
+ <button onclick="quickCmd('【保存摘要】')">保存</button>
+ <button onclick="insertText('（靠近他）')">靠近</button>
+ <button onclick="insertText('（摸摸他的头）')">摸头</button>
+ <button onclick="insertText('……')">……</button>
+ </div>
+
+ <div class="input-area">
+ <textarea id="user-input" rows="1" placeholder="输入你的台词或行动… 支持【指令】" onkeydown="handleKey(event)"></textarea>
+ <button class="send-btn" id="send-btn" onclick="sendMsg()">➤</button>
+ </div>
+</div>
+
+<!-- 侧边状态面板 -->
+<div class="overlay" id="overlay" onclick="togglePanel()"></div>
+<div class="side-panel" id="side-panel">
+ <h3>📊 当前状态</h3>
+ <div class="stat"><span>运行模式</span><span id="st-mode">—</span></div>
+ <div class="stat"><span>关系阶段</span><span id="st-rel">—</span></div>
+ <div class="stat"><span>好感度</span><span id="st-like">—</span></div>
+ <div class="stat"><span>亲密度</span><span id="st-intimate">—</span></div>
+ <div class="stat"><span>黏人欲</span><span id="st-clingy">—</span></div>
+ <div class="stat"><span>互动尺度</span><span id="st-scale">—</span></div>
+ <div class="stat"><span>剧情风格</span><span id="st-style">—</span></div>
+
+ <div class="thought-box">
+ <div class="t-title">💭 男主内心 OS / 当前情绪</div>
+ <div id="st-thought">（互动后由 AI 实时更新）</div>
+ </div>
+
+ <div style="margin-top:16px;">
+ <button class="btn-secondary" style="width:100%" onclick="openApiModal();togglePanel()">⚙️ 配置 / 切换 AI 接口</button>
+ </div>
+ <div style="margin-top:8px;">
+ <button class="btn-secondary" style="width:100%" onclick="copyPrompt()">📋 复制完整系统提示词</button>
+ </div>
+ <div style="margin-top:8px;">
+ <button class="btn-ghost" style="width:100%" onclick="togglePanel()">关闭</button>
+ </div>
+</div>
+
+<!-- API 配置模态框 -->
+<div id="modal-api" class="modal hidden">
+ <div class="modal-content">
+ <h3>⚙️ AI 接口配置（OpenAI 兼容格式）</h3>
+ <p>填写后即可直接在网页内与大模型实时对话；若留空则自动使用内置规则演示模式。所有配置仅保存在你的本地浏览器中。</p>
+
+ <label class="field-label">快捷填入常用接口格式：</label>
+ <div class="preset-row">
+ <button class="preset-btn" onclick="applyPreset('deepseek')">DeepSeek</button>
+ <button class="preset-btn" onclick="applyPreset('gemini')">Gemini (兼容端)</button>
+ <button class="preset-btn" onclick="applyPreset('openai')">OpenAI</button>
+ <button class="preset-btn" onclick="applyPreset('openrouter')">OpenRouter</button>
+ <button class="preset-btn" onclick="applyPreset('siliconflow')">硅基流动</button>
+ </div>
+
+ <label class="field-label">API Base URL（接口地址，不含 /chat/completions）</label>
+ <input type="text" id="api-url" placeholder="例如：https://api.deepseek.com/v1">
+
+ <label class="field-label">API Key（密钥）</label>
+ <input type="password" id="api-key" placeholder="sk-...">
+
+ <label class="field-label">模型名称（Model）</label>
+ <input type="text" id="api-model" placeholder="例如：deepseek-chat / gemini-2.5-flash">
+
+ <label class="field-label">创造力温度（Temperature：0.5 ~ 1.2）</label>
+ <input type="number" id="api-temp" step="0.05" min="0.1" max="1.5" value="0.85">
+
+ <div class="modal-btns">
+ <button class="btn-ghost" onclick="clearApiConfig()">清空配置</button>
+ <button class="btn-secondary" onclick="closeModal('modal-api')">取消</button>
+ <button class="btn-primary" onclick="saveApiConfig()">保存配置</button>
+ </div>
+ </div>
+</div>
+
+<!-- 关于模态 -->
+<div id="modal-about" class="modal hidden">
+ <div class="modal-content">
+ <h3>关于狗男模拟器 · 浓汤AI版</h3>
+ <p><strong>双模式架构：</strong><br>
+ 1. <strong>AI 实时直连模式</strong>：点击「配置 AI 接口」填入兼容 OpenAI 格式的 API URL、Key 与模型名称（如 DeepSeek、Gemini、OpenAI、OpenRouter 等），即可在网页端享受完整的上下文记忆、动态好感度结算、内心 OS 追踪与重骰/撤回功能。<br><br>
+ 2. <strong>本地演示模式</strong>：未填写 API Key 时自動启用内置规则库，无需联网即可体验完整流程。<br><br>
+ 3. <strong>外部提示词导出</strong>：随时可点击「提示词」复制完整设定，粘贴至任意对话平台游玩。</p>
+ <div class="modal-btns">
+ <button class="btn-primary" onclick="closeModal('modal-about')">知道了</button>
+ </div>
+ </div>
+</div>
+
+<script>
+/* ========== 全局状态与 API 配置 ========== */
+const API_PRESETS = {
+ deepseek: { url: 'https://api.deepseek.com/v1', model: 'deepseek-chat' },
+ gemini: { url: 'https://generativelanguage.googleapis.com/v1beta/openai', model: 'gemini-2.5-flash' },
+ openai: { url: 'https://api.openai.com/v1', model: 'gpt-4o-mini' },
+ openrouter: { url: 'https://openrouter.ai/api/v1', model: 'anthropic/claude-3.5-sonnet' },
+ siliconflow: { url: 'https://api.siliconflow.cn/v1', model: 'deepseek-ai/DeepSeek-V3' }
+};
+
+const API_CONFIG = {
+ url: '',
+ key: '',
+ model: '',
+ temp: 0.85
+};
+
+const STATE = {
+ step: 1,
+ maxStep: 7,
+ settings: {
+ type: '',
+ name: '',
+ age: '',
+ look: '',
+ job: '',
+ catchphrase: '',
+ pName: '',
+ pGender: '',
+ pPersonality: '',
+ relation: '',
+ clingy: 55,
+ scale: '',
+ style: '',
+ pace: '自然'
+ },
+ chat: [], // { role: 'npc'|'player'|'system'|'error', text, name }
+ like: 50,
+ intimate: 20,
+ phase: '初识',
+ thought: '刚刚见面，还在悄悄观察你的反应……'
+};
+
+const CLINGY_LABELS = [
+ [0,19,'克制型'],[20,39,'轻度'],[40,59,'适度'],
+ [60,79,'高度'],[80,94,'超级'],[95,100,'极致']
+];
+
+let isGenerating = false;
+
+/* 本地演示模式回复库 */
+const REPLY_BANK = {
+ react_close: [
+ '你靠近的瞬间，他肩膀几不可察地绷紧，随即又松下来。呼吸扫过你的侧脸，声音发闷：「……别突然靠这么近。」说完却没有真的退开。',
+ '他下意识往你这边倾了倾，又强迫自己坐直。耳尖泛红，手指在膝盖上轻轻蜷了蜷：「有事？」语气软得没什么威慑力。',
+ '距离缩短时，他眼睫微微颤了一下，视线落在你唇边又迅速移开。沉默两秒后，极轻地问：「……冷吗？」'
+ ],
+ react_headpat: [
+ '你的手刚落到他头发上，他整个人顿住。过了两秒，才极轻地往你掌心蹭了一下，声音闷闷的：「……随便你。」',
+ '他眼睛微微眯起，像被顺毛的小狗，喉结动了动，却没说话。只是安静地让你摸，呼吸渐渐放缓。',
+ '被摸头的瞬间他几乎要哼出声，硬生生忍住了。手指无意识抓住你衣角，又马上松开：「……再摸一下也行。」'
+ ],
+ react_touch: [
+ '你的手指触到他时，他明显僵了一下，随即把那点僵硬藏进一声极轻的「嗯」里。没有躲，也没有主动回握。',
+ '他低头看着你们相触的地方，耳朵尖红得厉害，却还是把那只手留在了原处。过了几秒才低声说：「……手很凉。」'
+ ],
+ react_praise: [
+ '被你夸的时候，他眼睛明显亮了一下，随即又压下去，嘴角却怎么也压不平。「……随便说说的吧。」声音里带着一点藏不住的高兴。',
+ '他愣了半秒，然后别过脸去，耳朵红透了。「少来。」可手指却在桌沿轻轻敲了两下，像在掩饰什么。'
+ ],
+ react_ask: [
+ '他认真想了想，才开口，声音比平时软一点：「这个啊……」说着说着，视线不自觉地黏在你脸上。',
+ '「嗯？」他抬眼看你，像在确认你是不是在认真问。确认后才慢慢答，中间还停顿了一次，像在组织语言。'
+ ],
+ react_silence: [
+ '沉默蔓延了几秒。他先开口，声音很低：「我在。」说完又安静下来，只是偶尔用余光看你。',
+ '他看了你一会儿，忽然把视线移开，手指无意识地抠着杯沿。「……你今天好像话很少。」语气里没有责怪，反而像在小心翼翼地确认。'
+ ],
+ advance_soft: [
+ '他忽然把杯子往你这边推了推，动作自然得像做过很多次。「喝一点。」说完自己也愣了一下，耳尖又红了。',
+ '窗外的光慢慢暗下去。他没有开灯，只是把椅子往你的方向挪了半寸，假装在整理袖口。',
+ '他低头看了眼时间，又抬头看你，犹豫了两秒才开口：「……还早。要不要再坐一会儿？」'
+ ],
+ advance_clingy: [
+ '他忽然伸手，极轻地碰了碰你的袖口，像在确认你还在。「别走那么快。」声音很小，几乎被风吹散。',
+ '说完那句话后，他没有收回视线。就那么看着你，眼睛里有一点说不清的认真，又很快被他自己压下去。',
+ '他站起身，却没有真的离开，只是绕到你身后，很轻地站着。呼吸落在你后颈附近，温热又克制。'
+ ],
+ default_progress: [
+ '他听完你的话，沉默了两秒，手指在桌面上无意识地画了个小圈。「然后呢？」语气认真，像真的在等下文。',
+ '他偏过头，嘴角几乎看不出地弯了一下，随即把那点笑意藏进杯子里。「我听着呢。」',
+ '他轻轻应了一声，视线从你脸上移到窗外，又慢慢移回来。「继续说。」',
+ '他点了点头，没有急着接话，只是安静地看着你，像在把你的每一个表情都收进眼睛里。'
+ ]
+};
+let lastReplyKey = '';
+let turnCount = 0;
+
+/* ========== 工具函数 ========== */
+function $(id) { return document.getElementById(id); }
+function show(id) { $(id).classList.remove('hidden'); }
+function hide(id) { $(id).classList.add('hidden'); }
+
+function getClingyLabel(v) {
+ for (const [min,max,label] of CLINGY_LABELS) {
+ if (v >= min && v <= max) return label;
+ }
+ return '适度';
+}
+
+function isApiReady() {
+ return Boolean(API_CONFIG.url && API_CONFIG.key && API_CONFIG.model);
+}
+
+/* ========== API 配置管理 ========== */
+function loadApiConfig() {
+ try {
+ const saved = localStorage.getItem('dogboy_api_config');
+ if (saved) Object.assign(API_CONFIG, JSON.parse(saved));
+ } catch(e) {}
+ refreshApiStatusUI();
+}
+
+function refreshApiStatusUI() {
+ const ready = isApiReady();
+ const dot = $('start-api-dot');
+ const txt = $('start-api-text');
+ if (dot && txt) {
+ dot.classList.toggle('active', ready);
+ txt.textContent = ready
+ ? `AI 直连已就绪 (${API_CONFIG.model}) · 点击修改`
+ : '未配置 API（当前为本地演示模式）· 点击配置';
+ }
+ const npcStatus = $('npc-status');
+ if (npcStatus) {
+ npcStatus.textContent = ready
+ ? `AI 直连 · ${API_CONFIG.model}`
+ : '在线 · 本地演示模式';
+ }
+ const stMode = $('st-mode');
+ if (stMode) {
+ stMode.textContent = ready ? `AI 直连 (${API_CONFIG.model})` : '本地演示模式';
+ }
+}
+
+function openApiModal() {
+ $('api-url').value = API_CONFIG.url || '';
+ $('api-key').value = API_CONFIG.key || '';
+ $('api-model').value = API_CONFIG.model || '';
+ $('api-temp').value = API_CONFIG.temp ?? 0.85;
+ show('modal-api');
+}
+
+function applyPreset(key) {
+ const p = API_PRESETS[key];
+ if (!p) return;
+ $('api-url').value = p.url;
+ $('api-model').value = p.model;
+}
+
+function saveApiConfig() {
+ API_CONFIG.url = $('api-url').value.trim().replace(/\/+$/, '');
+ API_CONFIG.key = $('api-key').value.trim();
+ API_CONFIG.model = $('api-model').value.trim();
+ API_CONFIG.temp = parseFloat($('api-temp').value) || 0.85;
+ localStorage.setItem('dogboy_api_config', JSON.stringify(API_CONFIG));
+ refreshApiStatusUI();
+ closeModal('modal-api');
+ if (!$('screen-game').classList.contains('hidden')) {
+ addMsg('system', isApiReady()
+ ? `✅ 已切换至 AI 直连模式（模型：${API_CONFIG.model}）`
+ : 'ℹ️ 已清空 API 密钥，切换回本地演示模式');
+ }
+}
+
+function clearApiConfig() {
+ $('api-url').value = '';
+ $('api-key').value = '';
+ $('api-model').value = '';
+ $('api-temp').value = 0.85;
+ saveApiConfig();
+}
+
+/* ========== 启动与创建 ========== */
+function startCreate() {
+ hide('screen-start');
+ show('screen-create');
+ STATE.step = 1;
+ updateStepUI();
+}
+
+function loadSave() {
+ const saved = localStorage.getItem('dogboy_save');
+ if (!saved) {
+ alert('没有找到存档哦～先开始新游戏吧');
+ return;
+ }
+ try {
+ const data = JSON.parse(saved);
+ Object.assign(STATE.settings, data.settings);
+ STATE.chat = data.chat || [];
+ STATE.like = data.like ?? 50;
+ STATE.intimate = data.intimate ?? 20;
+ STATE.phase = data.phase || '初识';
+ STATE.thought = data.thought || '看着你，心情很好。';
+ enterGame(true);
+ } catch(e) {
+ alert('存档损坏，请重新开始');
+ }
+}
+
+function showAbout() { show('modal-about'); }
+function closeModal(id) { hide(id); }
+
+document.querySelectorAll('.option-grid').forEach(grid => {
+ grid.addEventListener('click', e => {
+ const btn = e.target.closest('.opt-btn');
+ if (!btn) return;
+ grid.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+ btn.classList.add('selected');
+ });
+});
+
+$('clingy').addEventListener('input', e => {
+ const v = +e.target.value;
+ STATE.settings.clingy = v;
+ $('clingy-val').textContent = `${v} · ${getClingyLabel(v)}`;
+});
+
+function collectStep() {
+ const s = STATE.settings;
+ if (STATE.step === 1) {
+ const sel = document.querySelector('#type-options .selected');
+ if (sel) s.type = sel.dataset.val;
+ }
+ if (STATE.step === 2) {
+ s.name = $('m-name').value.trim() || '陆野';
+ s.age = $('m-age').value || '25';
+ s.look = $('m-look').value.trim() || '黑发深眸，笑起来很软';
+ s.job = $('m-job').value.trim() || '自由插画师';
+ s.catchphrase = $('m-catch').value.trim() || '……嗯。';
+ }
+ if (STATE.step === 3) {
+ s.pName = $('p-name').value.trim() || '你';
+ const g = document.querySelector('#p-gender .selected');
+ s.pGender = g ? g.dataset.val : '女';
+ const p = document.querySelector('#p-personality .selected');
+ s.pPersonality = p ? p.dataset.val : '慢热';
+ }
+ if (STATE.step === 4) {
+ const sel = document.querySelector('#rel-options .selected');
+ if (sel) s.relation = sel.dataset.val;
+ }
+ if (STATE.step === 5) {
+ s.clingy = +$('clingy').value;
+ const sel = document.querySelector('#scale-options .selected');
+ if (sel) s.scale = sel.dataset.val;
+ }
+ if (STATE.step === 6) {
+ const st = document.querySelector('#style-options .selected');
+ if (st) s.style = st.dataset.val;
+ const pc = document.querySelector('#pace-options .selected');
+ if (pc) s.pace = pc.dataset.val;
+ }
+}
+
+function nextStep() {
+ collectStep();
+ if (STATE.step < STATE.maxStep) {
+ STATE.step++;
+ if (STATE.step === 7) buildSummary();
+ updateStepUI();
+ } else {
+ enterGame(false);
+ }
+}
+
+function prevStep() {
+ if (STATE.step > 1) {
+ STATE.step--;
+ updateStepUI();
+ }
+}
+
+function updateStepUI() {
+ document.querySelectorAll('.step').forEach(el => {
+ el.classList.toggle('active', +el.dataset.step === STATE.step);
+ });
+ $('progress').style.width = (STATE.step / STATE.maxStep * 100) + '%';
+ $('btn-prev').style.display = STATE.step > 1 ? 'block' : 'none';
+ $('btn-next').textContent = STATE.step === STATE.maxStep ? '开始游戏 🐾' : '下一步';
+}
+
+function randomAll() {
+ const types = [...document.querySelectorAll('#type-options .opt-btn')];
+ types[Math.floor(Math.random()*types.length)].click();
+ const names = ['陆野','顾琛','沈星','林澈','周予','许安','谢予舟','江衡'];
+ $('m-name').value = names[Math.floor(Math.random()*names.length)];
+ $('m-age').value = 22 + Math.floor(Math.random()*10);
+ const looks = ['黑发深眸，气质清冷但笑起来很软','栗色短发，眼睛亮亮的像小狗','银框眼镜，看起来好说话','高个窄腰，穿衣简单干净'];
+ $('m-look').value = looks[Math.floor(Math.random()*looks.length)];
+ const jobs = ['独立插画师','咖啡店老板','自由程序员','音乐制作人','宠物店店员','大学助教'];
+ $('m-job').value = jobs[Math.floor(Math.random()*jobs.length)];
+ $('m-catch').value = ['……嗯。','你说呢？','乖。','随便你。'][Math.floor(Math.random()*4)];
+
+ document.querySelectorAll('#p-gender .opt-btn')[Math.floor(Math.random()*2)].click();
+ const pers = [...document.querySelectorAll('#p-personality .opt-btn')];
+ pers[Math.floor(Math.random()*pers.length)].click();
+ $('p-name').value = '你';
+
+ const rels = [...document.querySelectorAll('#rel-options .opt-btn')];
+ rels[Math.floor(Math.random()*rels.length)].click();
+
+ $('clingy').value = 40 + Math.floor(Math.random()*40);
+ $('clingy').dispatchEvent(new Event('input'));
+ const scales = [...document.querySelectorAll('#scale-options .opt-btn')];
+ scales[Math.floor(Math.random()*scales.length)].click();
+
+ const styles = [...document.querySelectorAll('#style-options .opt-btn')];
+ styles[Math.floor(Math.random()*styles.length)].click();
+ document.querySelector('#pace-options .opt-btn[data-val="自然"]').click();
+
+ for (let i = STATE.step; i < 7; i++) collectStep(), STATE.step++;
+ buildSummary();
+ updateStepUI();
+}
+
+function buildSummary() {
+ collectStep();
+ const s = STATE.settings;
+ if (!s.type) s.type = 'B撒娇黏人型';
+ if (!s.name) s.name = '陆野';
+ if (!s.age) s.age = '25';
+ if (!s.look) s.look = '黑发深眸，笑起来很软';
+ if (!s.job) s.job = '自由插画师';
+ if (!s.relation) s.relation = 'C普通朋友';
+ if (!s.scale) s.scale = 'C高甜';
+ if (!s.style) s.style = '甜宠';
+ if (!s.pName) s.pName = '你';
+ if (!s.pGender) s.pGender = '女';
+ if (!s.pPersonality) s.pPersonality = '慢热';
+
+ $('summary-content').innerHTML = `
+ <p><strong>男主类型：</strong>${s.type}</p>
+ <p><strong>姓名：</strong>${s.name}　<strong>年龄：</strong>${s.age}</p>
+ <p><strong>外貌：</strong>${s.look}</p>
+ <p><strong>职业：</strong>${s.job}</p>
+ <p><strong>口头禅：</strong>${s.catchphrase || '（无）'}</p>
+ <p><strong>玩家：</strong>${s.pName}（${s.pGender}）· ${s.pPersonality}</p>
+ <p><strong>开局关系：</strong>${s.relation}</p>
+ <p><strong>黏人程度：</strong>${s.clingy}（${getClingyLabel(s.clingy)}）</p>
+ <p><strong>互动尺度：</strong>${s.scale}</p>
+ <p><strong>剧情风格：</strong>${s.style}　<strong>节奏：</strong>${s.pace}</p>
+ `;
+}
+
+/* ========== 构建 System Prompt ========== */
+function buildSystemPrompt(includeStateTag = true) {
+ const s = STATE.settings;
+ let base = `你将扮演《狗男模拟器》中的男主、所有配角、旁白与整个世界。玩家扮演自己的角色。
+
+【本局设定】
+男主狗系类型：${s.type}
+姓名：${s.name}，年龄：${s.age}
+外貌：${s.look}
+职业：${s.job}
+口头禅：${s.catchphrase || '无'}
+玩家：${s.pName}（${s.pGender}），性格：${s.pPersonality}
+开局关系：${s.relation}
+黏人程度：${s.clingy}（${getClingyLabel(s.clingy)}）
+互动尺度：${s.scale}
+剧情风格：${s.style}
+叙事节奏：${s.pace}
+
+【核心规则】
+1. 纯文字、沉浸式叙述，用动作、表情、语气、停顿、距离呈现情绪，避免说教或总结。
+2. 每次回复推进一小段（150-380字），停在适合玩家回应的自然节拍上，不要替玩家做决定或代说台词。
+3. 男主有完整人格与主动性，会主动靠近、撒娇、吃醋、记住承诺，符合其狗系性格与职业背景。
+4. 狗系魅力靠具体微表情与肢体小动作呈现，避免空洞或重复的固定话术。
+5. 安全边界最高优先：玩家可随时叫停或调整尺度。
+6. 若互动尺度为「F完整成人」，进入成人场景时遵循自然流畅的成人描写规则；其他尺度则严格贴合对应分级。
+7. 玩家输入【】指令时暂停剧情并简短确认。`;
+
+ if (includeStateTag) {
+ base += `
+
+【系统状态同步格式（务必遵守）】
+在每次剧情叙述的最末尾，另起一行附加一段状态数据标签（供前端解析更新侧边栏，格式必须严格一致，不要用代码块包裹）：
+<STATE>{"like_delta":0,"intimate_delta":0,"phase":"当前关系阶段","thought":"男主此刻简短的真实内心OS（15-30字）"}</STATE>
+说明：like_delta 为本轮好感度变化（-5 到 +5 的整数），intimate_delta 为亲密度变化（-5 到 +5 的整数）。`;
+ }
+ return base;
+}
+
+/* ========== 进入游戏 ========== */
+async function enterGame(fromSave) {
+ hide('screen-create');
+ hide('screen-start');
+ show('screen-game');
+ $('chat-area').innerHTML = '';
+
+ const s = STATE.settings;
+ $('npc-name-display').textContent = s.name;
+ $('npc-avatar').textContent = s.type.includes('狼') ? '🐺' : '🐶';
+ refreshApiStatusUI();
+ updateStatusPanel();
+
+ if (!fromSave) {
+ STATE.chat = [];
+ turnCount = 0;
+ lastReplyKey = '';
+ STATE.like = s.relation.includes('恋爱') || s.relation.includes('同居') ? 85 :
+ s.relation.includes('暧昧') || s.relation.includes('暗恋') ? 68 :
+ s.relation.includes('朋友') || s.relation.includes('室友') ? 55 : 35;
+ STATE.intimate = s.relation.includes('同居') ? 75 :
+ s.relation.includes('恋爱') ? 65 :
+ s.relation.includes('暧昧') ? 45 : 20;
+ STATE.phase = s.relation.replace(/^[A-Z]/, '');
+ updateStatusPanel();
+
+ addMsg('system', isApiReady()
+ ? `—— 游戏开始（AI 直连：${API_CONFIG.model}）——`
+ : '—— 游戏开始（本地演示模式）——');
+
+ if (isApiReady()) {
+ await triggerAiReply(true);
+ } else {
+ const open = buildLocalOpening(s);
+ addMsg('npc', open, s.name);
+ saveGame();
+ }
+ } else {
+ STATE.chat.forEach(m => {
+ renderMsgBubble(m.role, m.text, m.name);
+ });
+ scrollChat();
+ }
+}
+
+function buildLocalOpening(s) {
+ if (s.relation.includes('陌生人') || s.relation.includes('意外')) {
+ return `傍晚的便利店门口，你们的肩膀轻轻撞了一下。
+
+他下意识说了句「抱歉」，抬眼时却愣了一下。灯光落在他睫毛上，声音比想象中软：
+「……你的东西掉了。」`;
+ } else if (s.relation.includes('朋友') || s.relation.includes('同事') || s.relation.includes('同学')) {
+ return `周末的下午，你们约在常去的那家咖啡店。
+
+他已经坐在靠窗的位置，看见你进来时眼睛亮了一下，很快又恢复成平时的样子。手指无意识地转着杯子。
+「来了。」`;
+ } else if (s.relation.includes('室友') || s.relation.includes('同居')) {
+ return `你推开门，玄关处传来熟悉的动静。
+
+他从沙发上抬起头，头发有点乱，像刚从午睡里醒过来。看见是你，嗓音还带着一点哑：
+「回来了。」`;
+ } else if (s.relation.includes('恋爱') || s.relation.includes('暧昧') || s.relation.includes('暗恋')) {
+ return `傍晚的风有点凉。他站在约定的地方，看见你的第一眼，耳朵尖几乎不可察地动了一下。
+
+「……等很久了吗？」他问，语气故作轻松，视线却黏在你身上。`;
+ } else {
+ return `他抬起头看你，安静了两秒，然后极轻地弯了弯嘴角。
+「你来了。」`;
+ }
+}
+
+function updateStatusPanel() {
+ const s = STATE.settings;
+ $('st-rel').textContent = STATE.phase || s.relation.replace(/^[A-Z]/,'') || '—';
+ $('st-like').textContent = STATE.like + ' / 100';
+ $('st-intimate').textContent = STATE.intimate + ' / 100';
+ $('st-clingy').textContent = s.clingy + '（' + getClingyLabel(s.clingy) + '）';
+ $('st-scale').textContent = s.scale || '—';
+ $('st-style').textContent = s.style || '—';
+ $('st-thought').textContent = STATE.thought || '……';
+ refreshApiStatusUI();
+}
+
+/* ========== 聊天核心与 AI 调用 ========== */
+function renderMsgBubble(role, text, name) {
+ const area = $('chat-area');
+ const div = document.createElement('div');
+ div.className = 'msg ' + role;
+ let html = '';
+ if (role === 'npc' && name) html += `<div class="msg-name">${escapeHtml(name)}</div>`;
+ if (role === 'player') html += `<div class="msg-name">${escapeHtml(STATE.settings.pName || '你')}</div>`;
+ html += `<div class="msg-bubble">${escapeHtml(text)}</div>`;
+ div.innerHTML = html;
+ area.appendChild(div);
+}
+
+function addMsg(role, text, name, noSave) {
+ renderMsgBubble(role, text, name);
+ if (!noSave) {
+ STATE.chat.push({ role, text, name });
+ saveGame();
+ }
+ scrollChat();
+}
+
+function escapeHtml(str) {
+ return String(str)
+ .replace(/&/g,'&amp;')
+ .replace(/</g,'&lt;')
+ .replace(/>/g,'&gt;')
+ .replace(/
+/g,'<br>');
+}
+
+function scrollChat() {
+ const area = $('chat-area');
+ area.scrollTop = area.scrollHeight;
+}
+
+function handleKey(e) {
+ if (e.key === 'Enter' && !e.shiftKey) {
+ e.preventDefault();
+ sendMsg();
+ }
+}
+
+function setGeneratingState(flag) {
+ isGenerating = flag;
+ $('send-btn').disabled = flag;
+}
+
+async function sendMsg() {
+ if (isGenerating) return;
+ const input = $('user-input');
+ const text = input.value.trim();
+ if (!text) return;
+ input.value = '';
+ input.style.height = 'auto';
+
+ if (text.startsWith('【') && text.endsWith('】')) {
+ handleCommand(text);
+ return;
+ }
+
+ addMsg('player', text);
+
+ if (isApiReady()) {
+ await triggerAiReply(false);
+ } else {
+ triggerDemoReply(text);
+ }
+}
+
+/* 真正调用大模型 API */
+async function triggerAiReply(isOpening = false) {
+ setGeneratingState(true);
+ showTyping();
+
+ const messages = [
+ { role: 'system', content: buildSystemPrompt(true) }
+ ];
+
+ if (isOpening) {
+ messages.push({
+ role: 'user',
+ content: '请根据本局设定的开局关系、人物性格与氛围，直接写出极具画面感的第一幕开场白，自然停在等待我回应的节拍上。'
+ });
+ } else {
+ // 取最近 26 条有效对话作为上下文记忆
+ const history = STATE.chat
+ .filter(m => m.role === 'player' || m.role === 'npc')
+ .slice(-26);
+ for (const m of history) {
+ messages.push({
+ role: m.role === 'player' ? 'user' : 'assistant',
+ content: m.text
+ });
+ }
+ }
+
+ try {
+ const endpoint = `${API_CONFIG.url}/chat/completions`;
+ const res = await fetch(endpoint, {
+ method: 'POST',
+ headers: {
+ 'Content-Type': 'application/json',
+ 'Authorization': `Bearer ${API_CONFIG.key}`
+ },
+ body: JSON.stringify({
+ model: API_CONFIG.model,
+ messages,
+ temperature: API_CONFIG.temp,
+ max_tokens: 900
+ })
+ });
+
+ if (!res.ok) {
+ const errText = await res.text();
+ throw new Error(`HTTP ${res.status}: ${errText.slice(0, 180)}`);
+ }
+
+ const data = await res.json();
+ const rawContent = data?.choices?.[0]?.message?.content;
+ if (!rawContent) throw new Error('模型返回内容为空，请检查模型名称或接口兼容性。');
+
+ hideTyping();
+ const cleanText = parseAndApplyState(rawContent);
+ addMsg('npc', cleanText, STATE.settings.name);
+ } catch (err) {
+ hideTyping();
+ addMsg('error', `⚠️ AI 请求失败：${err.message}
+（请检查右上角 ⚙️API 配置中的地址、密钥或跨域限制，也可以点「🔄 重骰回复」重试）`, null, true);
+ } finally {
+ setGeneratingState(false);
+ }
+}
+
+/* 解析并隐藏 AI 返回的 <STATE>...</STATE> 标签 */
+function parseAndApplyState(raw) {
+ const stateRegex = /<STATE>([\s\S]*?)<\/STATE>/i;
+ const match = raw.match(stateRegex);
+ let clean = raw.replace(stateRegex, '').trim();
+
+ if (match && match[1]) {
+ try {
+ const parsed = JSON.parse(match[1].trim());
+ if (typeof parsed.like_delta === 'number') {
+ STATE.like = Math.max(0, Math.min(100, STATE.like + parsed.like_delta));
+ }
+ if (typeof parsed.intimate_delta === 'number') {
+ STATE.intimate = Math.max(0, Math.min(100, STATE.intimate + parsed.intimate_delta));
+ }
+ if (parsed.phase) STATE.phase = String(parsed.phase);
+ if (parsed.thought) STATE.thought = String(parsed.thought);
+ updateStatusPanel();
+ } catch (e) {
+ // 忽略解析失败，保留正文
+ }
+ }
+ return clean;
+}
+
+/* 本地演示模式 */
+function triggerDemoReply(text) {
+ setGeneratingState(true);
+ showTyping();
+ setTimeout(() => {
+ hideTyping();
+ const reply = generateDemoReply(text);
+ addMsg('npc', reply, STATE.settings.name);
+ STATE.like = Math.min(100, STATE.like + Math.floor(Math.random()*3));
+ if (text.includes('摸') || text.includes('抱') || text.includes('靠近')) {
+ STATE.intimate = Math.min(100, STATE.intimate + 2);
+ }
+ STATE.thought = '（本地演示模式：配置 API 后可解锁实时内心 OS）';
+ updateStatusPanel();
+ saveGame();
+ setGeneratingState(false);
+ }, 650 + Math.random()*450);
+}
+
+/* 重骰上一条 AI 回复 */
+async function rerollLast() {
+ if (isGenerating) return;
+ // 移除最后一个错误提示（如果有）
+ const area = $('chat-area');
+ if (area.lastElementChild && area.lastElementChild.classList.contains('error')) {
+ area.lastElementChild.remove();
+ }
+
+ // 如果最后一条是 npc 回复，先移除它
+ if (STATE.chat.length > 0 && STATE.chat[STATE.chat.length - 1].role === 'npc') {
+ STATE.chat.pop();
+ if (area.lastElementChild) area.lastElementChild.remove();
+ saveGame();
+ }
+
+ const hasPlayerMsg = STATE.chat.some(m => m.role === 'player');
+ if (isApiReady()) {
+ await triggerAiReply(!hasPlayerMsg);
+ } else {
+ if (!hasPlayerMsg) {
+ addMsg('npc', buildLocalOpening(STATE.settings), STATE.settings.name);
+ } else {
+ const lastPlayer = [...STATE.chat].reverse().find(m => m.role === 'player');
+ triggerDemoReply(lastPlayer ? lastPlayer.text : '……');
+ }
+ }
+}
+
+/* 撤回上一轮对话 */
+function undoLast() {
+ if (isGenerating) return;
+ if (STATE.chat.length <= 2) {
+ addMsg('system', '已经是开场白啦，无法继续撤回～', null, true);
+ return;
+ }
+ const area = $('chat-area');
+ if (area.lastElementChild && area.lastElementChild.classList.contains('error')) {
+ area.lastElementChild.remove();
+ }
+ // 如果最后一条是 npc，连同前面的 player 一起撤回
+ if (STATE.chat[STATE.chat.length - 1].role === 'npc') {
+ STATE.chat.pop();
+ if (area.lastElementChild) area.lastElementChild.remove();
+ }
+ if (STATE.chat.length > 0 && STATE.chat[STATE.chat.length - 1].role === 'player') {
+ const removed = STATE.chat.pop();
+ if (area.lastElementChild) area.lastElementChild.remove();
+ $('user-input').value = removed.text;
+ $('user-input').focus();
+ }
+ saveGame();
+}
+
+function showTyping() {
+ const area = $('chat-area');
+ const div = document.createElement('div');
+ div.className = 'msg npc';
+ div.id = 'typing-ind';
+ div.innerHTML = `<div class="msg-name">${escapeHtml(STATE.settings.name)}</div><div class="msg-bubble"><div class="typing"><span></span><span></span><span></span></div></div>`;
+ area.appendChild(div);
+ scrollChat();
+}
+function hideTyping() {
+ const t = $('typing-ind');
+ if (t) t.remove();
+}
+
+function pickFrom(pool, key) {
+ let candidates = pool.filter((_, i) => key + i !== lastReplyKey);
+ if (candidates.length === 0) candidates = pool;
+ const idx = Math.floor(Math.random() * candidates.length);
+ const chosen = candidates[idx];
+ lastReplyKey = key + pool.indexOf(chosen);
+ return chosen;
+}
+
+function generateDemoReply(userText) {
+ turnCount++;
+ const t = userText.toLowerCase();
+ const clingy = STATE.settings.clingy || 50;
+ let pool = REPLY_BANK.default_progress;
+ let key = 'default';
+
+ if (t.includes('靠近') || t.includes('凑近') || t.includes('贴近') || t.includes('坐近')) {
+ pool = REPLY_BANK.react_close; key = 'close';
+ } else if (t.includes('摸头') || t.includes('摸摸') || t.includes('rua') || t.includes('顺毛') || t.includes('摸了摸')) {
+ pool = REPLY_BANK.react_headpat; key = 'headpat';
+ } else if (t.includes('牵') || t.includes('拉手') || t.includes('碰') || t.includes('握住')) {
+ pool = REPLY_BANK.react_touch; key = 'touch';
+ } else if (t.includes('好看') || t.includes('可爱') || t.includes('喜欢你') || t.includes('真棒') || t.includes('厉害')) {
+ pool = REPLY_BANK.react_praise; key = 'praise';
+ } else if (t.includes('？') || t.includes('吗') || t.includes('呢') || t.includes('怎么') || t.includes('为什么')) {
+ pool = REPLY_BANK.react_ask; key = 'ask';
+ } else if (t.includes('……') || t.includes('沉默') || t.length < 4) {
+ pool = REPLY_BANK.react_silence; key = 'silence';
+ }
+
+ let reply = pickFrom(pool, key);
+ if (turnCount % 3 === 0) {
+ const advancePool = clingy >= 65 ? REPLY_BANK.advance_clingy : REPLY_BANK.advance_soft;
+ reply += '
+
+' + pickFrom(advancePool, 'adv');
+ }
+ return reply;
+}
+
+function handleCommand(cmd) {
+ addMsg('system', `收到指令：${cmd}`);
+ if (cmd.includes('查看设定')) {
+ buildSummary();
+ const sum = $('summary-content').innerText;
+ addMsg('system', sum);
+ } else if (cmd.includes('保存')) {
+ saveGame();
+ addMsg('system', '✅ 存档已保存到本地浏览器。');
+ } else if (cmd.includes('调整尺度')) {
+ addMsg('system', '提示：你可以在聊天中直接对 AI 发送【将互动尺度调整为：X】，AI 会在后续剧情中立即生效。');
+ } else {
+ addMsg('system', '指令已记录。');
+ }
+ saveGame();
+}
+
+function quickCmd(cmd) {
+ $('user-input').value = cmd;
+ sendMsg();
+}
+function insertText(t) {
+ const input = $('user-input');
+ input.value += t;
+ input.focus();
+}
+
+/* ========== 存档 / 提示词 ========== */
+function saveGame() {
+ const data = {
+ settings: STATE.settings,
+ chat: STATE.chat,
+ like: STATE.like,
+ intimate: STATE.intimate,
+ phase: STATE.phase,
+ thought: STATE.thought
+ };
+ localStorage.setItem('dogboy_save', JSON.stringify(data));
+}
+
+function copyPrompt() {
+ const prompt = buildSystemPrompt(false) + '
+
+现在从当前关系开始，等待玩家行动。不要总结，直接进入沉浸叙述。';
+ navigator.clipboard.writeText(prompt).then(() => {
+ addMsg('system', '✅ 完整系统提示词已复制到剪贴板！
+可直接粘贴到任何 AI 对话平台中使用。', null, true);
+ }).catch(() => {
+ promptAlert(prompt);
+ });
+}
+
+function promptAlert(text) {
+ const w = window.open('', '_blank', 'width=600,height=500');
+ w.document.write(`<pre style="white-space:pre-wrap;font-size:13px;padding:16px;">${escapeHtml(text)}</pre>`);
+}
+
+function togglePanel() {
+ $('side-panel').classList.toggle('open');
+ $('overlay').classList.toggle('show');
+}
+
+function confirmRestart() {
+ if (confirm('确定要返回开始页吗？当前进度会保留在本地存档中。')) {
+ hide('screen-game');
+ show('screen-start');
+ refreshApiStatusUI();
+ }
+}
+
+$('user-input').addEventListener('input', function() {
+ this.style.height = 'auto';
+ this.style.height = Math.min(this.scrollHeight, 110) + 'px';
+});
+
+// 初始化加载 API 配置
+loadApiConfig();
+</script>
+</body>
+</html>
